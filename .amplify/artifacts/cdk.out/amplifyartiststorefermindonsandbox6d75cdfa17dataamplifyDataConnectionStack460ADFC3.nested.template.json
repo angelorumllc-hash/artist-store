@@ -1,0 +1,887 @@
+{
+ "Resources": {
+  "Artistartworksauth0FunctionArtistartworksauth0FunctionAppSyncFunction203A9A67": {
+   "Type": "AWS::AppSync::FunctionConfiguration",
+   "Properties": {
+    "ApiId": {
+     "Ref": "referencetoamplifyartiststorefermindonsandbox6d75cdfa17dataamplifyDataGraphQLAPIEB62845BApiId"
+    },
+    "DataSourceName": {
+     "Ref": "referencetoamplifyartiststorefermindonsandbox6d75cdfa17dataamplifyDataGraphQLAPINONEDS71411B85Name"
+    },
+    "FunctionVersion": "2018-05-29",
+    "Name": "Artistartworksauth0Function",
+    "RequestMappingTemplateS3Location": {
+     "Fn::Sub": "s3://cdk-hnb659fds-assets-${AWS::AccountId}-${AWS::Region}/19d06abd335c3c6bfae566846f83c69bfa0d804a30d20ac83149de076ddd2322.vtl"
+    },
+    "ResponseMappingTemplate": "$util.toJson({})"
+   },
+   "UpdateReplacePolicy": "Delete",
+   "DeletionPolicy": "Delete",
+   "Metadata": {
+    "aws:cdk:path": "amplify-artiststore-fermindon-sandbox-6d75cdfa17/data/amplifyData/ConnectionStack/Artistartworksauth0Function/Artistartworksauth0Function.AppSyncFunction"
+   }
+  },
+  "ArtistArtworksDataResolverFnArtistArtworksDataResolverFnAppSyncFunction71E184E8": {
+   "Type": "AWS::AppSync::FunctionConfiguration",
+   "Properties": {
+    "ApiId": {
+     "Ref": "referencetoamplifyartiststorefermindonsandbox6d75cdfa17dataamplifyDataGraphQLAPIEB62845BApiId"
+    },
+    "DataSourceName": {
+     "Ref": "referencetoamplifyartiststorefermindonsandbox6d75cdfa17dataamplifyDataArtworkNestedStackArtworkNestedStackResourceE71B6C12Outputsamplifyartiststorefermindonsandbox6d75cdfa17dataamplifyDataArtworkArtworkDataSource7D7B0FCBName"
+    },
+    "FunctionVersion": "2018-05-29",
+    "Name": "ArtistArtworksDataResolverFn",
+    "RequestMappingTemplateS3Location": {
+     "Fn::Sub": "s3://cdk-hnb659fds-assets-${AWS::AccountId}-${AWS::Region}/89a173743ec2cfe8dc9470d7a7193fca28267acd36c756ba518d8d9a212e6582.vtl"
+    },
+    "ResponseMappingTemplateS3Location": {
+     "Fn::Sub": "s3://cdk-hnb659fds-assets-${AWS::AccountId}-${AWS::Region}/49e7a1f2fb4c809b82bed6b0242a2a3bcfa2c5276ebd2539ff330fee36f8fe18.vtl"
+    }
+   },
+   "UpdateReplacePolicy": "Delete",
+   "DeletionPolicy": "Delete",
+   "Metadata": {
+    "aws:cdk:path": "amplify-artiststore-fermindon-sandbox-6d75cdfa17/data/amplifyData/ConnectionStack/ArtistArtworksDataResolverFn/ArtistArtworksDataResolverFn.AppSyncFunction"
+   }
+  },
+  "ArtistartworksResolver": {
+   "Type": "AWS::AppSync::Resolver",
+   "Properties": {
+    "ApiId": {
+     "Ref": "referencetoamplifyartiststorefermindonsandbox6d75cdfa17dataamplifyDataGraphQLAPIEB62845BApiId"
+    },
+    "FieldName": "artworks",
+    "Kind": "PIPELINE",
+    "PipelineConfig": {
+     "Functions": [
+      {
+       "Fn::GetAtt": [
+        "Artistartworksauth0FunctionArtistartworksauth0FunctionAppSyncFunction203A9A67",
+        "FunctionId"
+       ]
+      },
+      {
+       "Fn::GetAtt": [
+        "ArtistArtworksDataResolverFnArtistArtworksDataResolverFnAppSyncFunction71E184E8",
+        "FunctionId"
+       ]
+      }
+     ]
+    },
+    "RequestMappingTemplate": {
+     "Fn::Join": [
+      "",
+      [
+       "$util.qr($ctx.stash.put(\"typeName\", \"Artist\"))\n$util.qr($ctx.stash.put(\"fieldName\", \"artworks\"))\n$util.qr($ctx.stash.put(\"conditions\", []))\n$util.qr($ctx.stash.put(\"metadata\", {}))\n$util.qr($ctx.stash.metadata.put(\"dataSourceType\", \"AMAZON_DYNAMODB\"))\n$util.qr($ctx.stash.metadata.put(\"apiId\", \"",
+       {
+        "Ref": "referencetoamplifyartiststorefermindonsandbox6d75cdfa17dataamplifyDataGraphQLAPIEB62845BApiId"
+       },
+       "\"))\n$util.qr($ctx.stash.put(\"connectionAttributes\", {}))\n$util.qr($ctx.stash.put(\"tableName\", \"",
+       {
+        "Fn::Select": [
+         1,
+         {
+          "Fn::Split": [
+           "/",
+           {
+            "Fn::Select": [
+             5,
+             {
+              "Fn::Split": [
+               ":",
+               {
+                "Ref": "referencetoamplifyartiststorefermindonsandbox6d75cdfa17dataamplifyDataArtworkNestedStackArtworkNestedStackResourceE71B6C12Outputsamplifyartiststorefermindonsandbox6d75cdfa17dataamplifyDataArtworkArtworkTableC2E2A634TableArn"
+               }
+              ]
+             }
+            ]
+           }
+          ]
+         }
+        ]
+       },
+       "\"))\n$util.qr($ctx.stash.put(\"authRole\", \"arn:",
+       {
+        "Ref": "AWS::Partition"
+       },
+       ":sts::",
+       {
+        "Ref": "AWS::AccountId"
+       },
+       ":assumed-role/",
+       {
+        "Ref": "referencetoamplifyartiststorefermindonsandbox6d75cdfa17authNestedStackauthNestedStackResource2C4429D0Outputsamplifyartiststorefermindonsandbox6d75cdfa17authamplifyAuthauthenticatedUserRole22EEA382Ref"
+       },
+       "/CognitoIdentityCredentials\"))\n$util.qr($ctx.stash.put(\"unauthRole\", \"arn:",
+       {
+        "Ref": "AWS::Partition"
+       },
+       ":sts::",
+       {
+        "Ref": "AWS::AccountId"
+       },
+       ":assumed-role/",
+       {
+        "Ref": "referencetoamplifyartiststorefermindonsandbox6d75cdfa17authNestedStackauthNestedStackResource2C4429D0Outputsamplifyartiststorefermindonsandbox6d75cdfa17authamplifyAuthunauthenticatedUserRoleE18B72F2Ref"
+       },
+       "/CognitoIdentityCredentials\"))\n$util.qr($ctx.stash.put(\"identityPoolId\", \"",
+       {
+        "Ref": "referencetoamplifyartiststorefermindonsandbox6d75cdfa17authNestedStackauthNestedStackResource2C4429D0Outputsamplifyartiststorefermindonsandbox6d75cdfa17authamplifyAuthIdentityPoolD0823CB6Ref"
+       },
+       "\"))\n$util.qr($ctx.stash.put(\"adminRoles\", []))\n$util.toJson({})"
+      ]
+     ]
+    },
+    "ResponseMappingTemplate": "$util.toJson($ctx.prev.result)",
+    "TypeName": "Artist"
+   },
+   "UpdateReplacePolicy": "Delete",
+   "DeletionPolicy": "Delete",
+   "Metadata": {
+    "aws:cdk:path": "amplify-artiststore-fermindon-sandbox-6d75cdfa17/data/amplifyData/ConnectionStack/artistArtworksResolver"
+   }
+  },
+  "Artistsalesauth0FunctionArtistsalesauth0FunctionAppSyncFunction6F523EEC": {
+   "Type": "AWS::AppSync::FunctionConfiguration",
+   "Properties": {
+    "ApiId": {
+     "Ref": "referencetoamplifyartiststorefermindonsandbox6d75cdfa17dataamplifyDataGraphQLAPIEB62845BApiId"
+    },
+    "DataSourceName": {
+     "Ref": "referencetoamplifyartiststorefermindonsandbox6d75cdfa17dataamplifyDataGraphQLAPINONEDS71411B85Name"
+    },
+    "FunctionVersion": "2018-05-29",
+    "Name": "Artistsalesauth0Function",
+    "RequestMappingTemplateS3Location": {
+     "Fn::Sub": "s3://cdk-hnb659fds-assets-${AWS::AccountId}-${AWS::Region}/19d06abd335c3c6bfae566846f83c69bfa0d804a30d20ac83149de076ddd2322.vtl"
+    },
+    "ResponseMappingTemplate": "$util.toJson({})"
+   },
+   "UpdateReplacePolicy": "Delete",
+   "DeletionPolicy": "Delete",
+   "Metadata": {
+    "aws:cdk:path": "amplify-artiststore-fermindon-sandbox-6d75cdfa17/data/amplifyData/ConnectionStack/Artistsalesauth0Function/Artistsalesauth0Function.AppSyncFunction"
+   }
+  },
+  "ArtistSalesDataResolverFnArtistSalesDataResolverFnAppSyncFunctionD13C96AF": {
+   "Type": "AWS::AppSync::FunctionConfiguration",
+   "Properties": {
+    "ApiId": {
+     "Ref": "referencetoamplifyartiststorefermindonsandbox6d75cdfa17dataamplifyDataGraphQLAPIEB62845BApiId"
+    },
+    "DataSourceName": {
+     "Ref": "referencetoamplifyartiststorefermindonsandbox6d75cdfa17dataamplifyDataSaleNestedStackSaleNestedStackResourceBD9533BAOutputsamplifyartiststorefermindonsandbox6d75cdfa17dataamplifyDataSaleSaleDataSource56322010Name"
+    },
+    "FunctionVersion": "2018-05-29",
+    "Name": "ArtistSalesDataResolverFn",
+    "RequestMappingTemplateS3Location": {
+     "Fn::Sub": "s3://cdk-hnb659fds-assets-${AWS::AccountId}-${AWS::Region}/b689b6917c2a0673d41e1e323ba9f4037e76c89df437086139d42ba6d25595f0.vtl"
+    },
+    "ResponseMappingTemplateS3Location": {
+     "Fn::Sub": "s3://cdk-hnb659fds-assets-${AWS::AccountId}-${AWS::Region}/49e7a1f2fb4c809b82bed6b0242a2a3bcfa2c5276ebd2539ff330fee36f8fe18.vtl"
+    }
+   },
+   "UpdateReplacePolicy": "Delete",
+   "DeletionPolicy": "Delete",
+   "Metadata": {
+    "aws:cdk:path": "amplify-artiststore-fermindon-sandbox-6d75cdfa17/data/amplifyData/ConnectionStack/ArtistSalesDataResolverFn/ArtistSalesDataResolverFn.AppSyncFunction"
+   }
+  },
+  "ArtistsalesResolver": {
+   "Type": "AWS::AppSync::Resolver",
+   "Properties": {
+    "ApiId": {
+     "Ref": "referencetoamplifyartiststorefermindonsandbox6d75cdfa17dataamplifyDataGraphQLAPIEB62845BApiId"
+    },
+    "FieldName": "sales",
+    "Kind": "PIPELINE",
+    "PipelineConfig": {
+     "Functions": [
+      {
+       "Fn::GetAtt": [
+        "Artistsalesauth0FunctionArtistsalesauth0FunctionAppSyncFunction6F523EEC",
+        "FunctionId"
+       ]
+      },
+      {
+       "Fn::GetAtt": [
+        "ArtistSalesDataResolverFnArtistSalesDataResolverFnAppSyncFunctionD13C96AF",
+        "FunctionId"
+       ]
+      }
+     ]
+    },
+    "RequestMappingTemplate": {
+     "Fn::Join": [
+      "",
+      [
+       "$util.qr($ctx.stash.put(\"typeName\", \"Artist\"))\n$util.qr($ctx.stash.put(\"fieldName\", \"sales\"))\n$util.qr($ctx.stash.put(\"conditions\", []))\n$util.qr($ctx.stash.put(\"metadata\", {}))\n$util.qr($ctx.stash.metadata.put(\"dataSourceType\", \"AMAZON_DYNAMODB\"))\n$util.qr($ctx.stash.metadata.put(\"apiId\", \"",
+       {
+        "Ref": "referencetoamplifyartiststorefermindonsandbox6d75cdfa17dataamplifyDataGraphQLAPIEB62845BApiId"
+       },
+       "\"))\n$util.qr($ctx.stash.put(\"connectionAttributes\", {}))\n$util.qr($ctx.stash.put(\"tableName\", \"",
+       {
+        "Fn::Select": [
+         1,
+         {
+          "Fn::Split": [
+           "/",
+           {
+            "Fn::Select": [
+             5,
+             {
+              "Fn::Split": [
+               ":",
+               {
+                "Ref": "referencetoamplifyartiststorefermindonsandbox6d75cdfa17dataamplifyDataSaleNestedStackSaleNestedStackResourceBD9533BAOutputsamplifyartiststorefermindonsandbox6d75cdfa17dataamplifyDataSaleSaleTableF27D5E12TableArn"
+               }
+              ]
+             }
+            ]
+           }
+          ]
+         }
+        ]
+       },
+       "\"))\n$util.qr($ctx.stash.put(\"authRole\", \"arn:",
+       {
+        "Ref": "AWS::Partition"
+       },
+       ":sts::",
+       {
+        "Ref": "AWS::AccountId"
+       },
+       ":assumed-role/",
+       {
+        "Ref": "referencetoamplifyartiststorefermindonsandbox6d75cdfa17authNestedStackauthNestedStackResource2C4429D0Outputsamplifyartiststorefermindonsandbox6d75cdfa17authamplifyAuthauthenticatedUserRole22EEA382Ref"
+       },
+       "/CognitoIdentityCredentials\"))\n$util.qr($ctx.stash.put(\"unauthRole\", \"arn:",
+       {
+        "Ref": "AWS::Partition"
+       },
+       ":sts::",
+       {
+        "Ref": "AWS::AccountId"
+       },
+       ":assumed-role/",
+       {
+        "Ref": "referencetoamplifyartiststorefermindonsandbox6d75cdfa17authNestedStackauthNestedStackResource2C4429D0Outputsamplifyartiststorefermindonsandbox6d75cdfa17authamplifyAuthunauthenticatedUserRoleE18B72F2Ref"
+       },
+       "/CognitoIdentityCredentials\"))\n$util.qr($ctx.stash.put(\"identityPoolId\", \"",
+       {
+        "Ref": "referencetoamplifyartiststorefermindonsandbox6d75cdfa17authNestedStackauthNestedStackResource2C4429D0Outputsamplifyartiststorefermindonsandbox6d75cdfa17authamplifyAuthIdentityPoolD0823CB6Ref"
+       },
+       "\"))\n$util.qr($ctx.stash.put(\"adminRoles\", []))\n$util.toJson({})"
+      ]
+     ]
+    },
+    "ResponseMappingTemplate": "$util.toJson($ctx.prev.result)",
+    "TypeName": "Artist"
+   },
+   "UpdateReplacePolicy": "Delete",
+   "DeletionPolicy": "Delete",
+   "Metadata": {
+    "aws:cdk:path": "amplify-artiststore-fermindon-sandbox-6d75cdfa17/data/amplifyData/ConnectionStack/artistSalesResolver"
+   }
+  },
+  "Artworkartistauth0FunctionArtworkartistauth0FunctionAppSyncFunction6CAB8217": {
+   "Type": "AWS::AppSync::FunctionConfiguration",
+   "Properties": {
+    "ApiId": {
+     "Ref": "referencetoamplifyartiststorefermindonsandbox6d75cdfa17dataamplifyDataGraphQLAPIEB62845BApiId"
+    },
+    "DataSourceName": {
+     "Ref": "referencetoamplifyartiststorefermindonsandbox6d75cdfa17dataamplifyDataGraphQLAPINONEDS71411B85Name"
+    },
+    "FunctionVersion": "2018-05-29",
+    "Name": "Artworkartistauth0Function",
+    "RequestMappingTemplateS3Location": {
+     "Fn::Sub": "s3://cdk-hnb659fds-assets-${AWS::AccountId}-${AWS::Region}/19d06abd335c3c6bfae566846f83c69bfa0d804a30d20ac83149de076ddd2322.vtl"
+    },
+    "ResponseMappingTemplate": "$util.toJson({})"
+   },
+   "UpdateReplacePolicy": "Delete",
+   "DeletionPolicy": "Delete",
+   "Metadata": {
+    "aws:cdk:path": "amplify-artiststore-fermindon-sandbox-6d75cdfa17/data/amplifyData/ConnectionStack/Artworkartistauth0Function/Artworkartistauth0Function.AppSyncFunction"
+   }
+  },
+  "ArtworkArtistDataResolverFnArtworkArtistDataResolverFnAppSyncFunction23806E2D": {
+   "Type": "AWS::AppSync::FunctionConfiguration",
+   "Properties": {
+    "ApiId": {
+     "Ref": "referencetoamplifyartiststorefermindonsandbox6d75cdfa17dataamplifyDataGraphQLAPIEB62845BApiId"
+    },
+    "DataSourceName": {
+     "Ref": "referencetoamplifyartiststorefermindonsandbox6d75cdfa17dataamplifyDataArtistNestedStackArtistNestedStackResourceD97206A3Outputsamplifyartiststorefermindonsandbox6d75cdfa17dataamplifyDataArtistArtistDataSource9A3016AAName"
+    },
+    "FunctionVersion": "2018-05-29",
+    "Name": "ArtworkArtistDataResolverFn",
+    "RequestMappingTemplateS3Location": {
+     "Fn::Sub": "s3://cdk-hnb659fds-assets-${AWS::AccountId}-${AWS::Region}/4bde94230f1a37419a38206bd915f916b5a37f7c29edec0a54002cccf3381acd.vtl"
+    },
+    "ResponseMappingTemplateS3Location": {
+     "Fn::Sub": "s3://cdk-hnb659fds-assets-${AWS::AccountId}-${AWS::Region}/dcb70e4856bc9a423e02b8b9e9c2ab3f71479784572d4c04a02d1f5b61a9f9ac.vtl"
+    }
+   },
+   "UpdateReplacePolicy": "Delete",
+   "DeletionPolicy": "Delete",
+   "Metadata": {
+    "aws:cdk:path": "amplify-artiststore-fermindon-sandbox-6d75cdfa17/data/amplifyData/ConnectionStack/ArtworkArtistDataResolverFn/ArtworkArtistDataResolverFn.AppSyncFunction"
+   }
+  },
+  "ArtworkartistResolver": {
+   "Type": "AWS::AppSync::Resolver",
+   "Properties": {
+    "ApiId": {
+     "Ref": "referencetoamplifyartiststorefermindonsandbox6d75cdfa17dataamplifyDataGraphQLAPIEB62845BApiId"
+    },
+    "FieldName": "artist",
+    "Kind": "PIPELINE",
+    "PipelineConfig": {
+     "Functions": [
+      {
+       "Fn::GetAtt": [
+        "Artworkartistauth0FunctionArtworkartistauth0FunctionAppSyncFunction6CAB8217",
+        "FunctionId"
+       ]
+      },
+      {
+       "Fn::GetAtt": [
+        "ArtworkArtistDataResolverFnArtworkArtistDataResolverFnAppSyncFunction23806E2D",
+        "FunctionId"
+       ]
+      }
+     ]
+    },
+    "RequestMappingTemplate": {
+     "Fn::Join": [
+      "",
+      [
+       "$util.qr($ctx.stash.put(\"typeName\", \"Artwork\"))\n$util.qr($ctx.stash.put(\"fieldName\", \"artist\"))\n$util.qr($ctx.stash.put(\"conditions\", []))\n$util.qr($ctx.stash.put(\"metadata\", {}))\n$util.qr($ctx.stash.metadata.put(\"dataSourceType\", \"AMAZON_DYNAMODB\"))\n$util.qr($ctx.stash.metadata.put(\"apiId\", \"",
+       {
+        "Ref": "referencetoamplifyartiststorefermindonsandbox6d75cdfa17dataamplifyDataGraphQLAPIEB62845BApiId"
+       },
+       "\"))\n$util.qr($ctx.stash.put(\"connectionAttributes\", {}))\n$util.qr($ctx.stash.put(\"tableName\", \"",
+       {
+        "Fn::Select": [
+         1,
+         {
+          "Fn::Split": [
+           "/",
+           {
+            "Fn::Select": [
+             5,
+             {
+              "Fn::Split": [
+               ":",
+               {
+                "Ref": "referencetoamplifyartiststorefermindonsandbox6d75cdfa17dataamplifyDataArtistNestedStackArtistNestedStackResourceD97206A3Outputsamplifyartiststorefermindonsandbox6d75cdfa17dataamplifyDataArtistArtistTable224B696CTableArn"
+               }
+              ]
+             }
+            ]
+           }
+          ]
+         }
+        ]
+       },
+       "\"))\n$util.qr($ctx.stash.put(\"authRole\", \"arn:",
+       {
+        "Ref": "AWS::Partition"
+       },
+       ":sts::",
+       {
+        "Ref": "AWS::AccountId"
+       },
+       ":assumed-role/",
+       {
+        "Ref": "referencetoamplifyartiststorefermindonsandbox6d75cdfa17authNestedStackauthNestedStackResource2C4429D0Outputsamplifyartiststorefermindonsandbox6d75cdfa17authamplifyAuthauthenticatedUserRole22EEA382Ref"
+       },
+       "/CognitoIdentityCredentials\"))\n$util.qr($ctx.stash.put(\"unauthRole\", \"arn:",
+       {
+        "Ref": "AWS::Partition"
+       },
+       ":sts::",
+       {
+        "Ref": "AWS::AccountId"
+       },
+       ":assumed-role/",
+       {
+        "Ref": "referencetoamplifyartiststorefermindonsandbox6d75cdfa17authNestedStackauthNestedStackResource2C4429D0Outputsamplifyartiststorefermindonsandbox6d75cdfa17authamplifyAuthunauthenticatedUserRoleE18B72F2Ref"
+       },
+       "/CognitoIdentityCredentials\"))\n$util.qr($ctx.stash.put(\"identityPoolId\", \"",
+       {
+        "Ref": "referencetoamplifyartiststorefermindonsandbox6d75cdfa17authNestedStackauthNestedStackResource2C4429D0Outputsamplifyartiststorefermindonsandbox6d75cdfa17authamplifyAuthIdentityPoolD0823CB6Ref"
+       },
+       "\"))\n$util.qr($ctx.stash.put(\"adminRoles\", []))\n$util.toJson({})"
+      ]
+     ]
+    },
+    "ResponseMappingTemplate": "$util.toJson($ctx.prev.result)",
+    "TypeName": "Artwork"
+   },
+   "UpdateReplacePolicy": "Delete",
+   "DeletionPolicy": "Delete",
+   "Metadata": {
+    "aws:cdk:path": "amplify-artiststore-fermindon-sandbox-6d75cdfa17/data/amplifyData/ConnectionStack/artworkArtistResolver"
+   }
+  },
+  "Saleartistauth0FunctionSaleartistauth0FunctionAppSyncFunction855183F1": {
+   "Type": "AWS::AppSync::FunctionConfiguration",
+   "Properties": {
+    "ApiId": {
+     "Ref": "referencetoamplifyartiststorefermindonsandbox6d75cdfa17dataamplifyDataGraphQLAPIEB62845BApiId"
+    },
+    "DataSourceName": {
+     "Ref": "referencetoamplifyartiststorefermindonsandbox6d75cdfa17dataamplifyDataGraphQLAPINONEDS71411B85Name"
+    },
+    "FunctionVersion": "2018-05-29",
+    "Name": "Saleartistauth0Function",
+    "RequestMappingTemplateS3Location": {
+     "Fn::Sub": "s3://cdk-hnb659fds-assets-${AWS::AccountId}-${AWS::Region}/19d06abd335c3c6bfae566846f83c69bfa0d804a30d20ac83149de076ddd2322.vtl"
+    },
+    "ResponseMappingTemplate": "$util.toJson({})"
+   },
+   "UpdateReplacePolicy": "Delete",
+   "DeletionPolicy": "Delete",
+   "Metadata": {
+    "aws:cdk:path": "amplify-artiststore-fermindon-sandbox-6d75cdfa17/data/amplifyData/ConnectionStack/Saleartistauth0Function/Saleartistauth0Function.AppSyncFunction"
+   }
+  },
+  "SaleArtistDataResolverFnSaleArtistDataResolverFnAppSyncFunction4C728B37": {
+   "Type": "AWS::AppSync::FunctionConfiguration",
+   "Properties": {
+    "ApiId": {
+     "Ref": "referencetoamplifyartiststorefermindonsandbox6d75cdfa17dataamplifyDataGraphQLAPIEB62845BApiId"
+    },
+    "DataSourceName": {
+     "Ref": "referencetoamplifyartiststorefermindonsandbox6d75cdfa17dataamplifyDataArtistNestedStackArtistNestedStackResourceD97206A3Outputsamplifyartiststorefermindonsandbox6d75cdfa17dataamplifyDataArtistArtistDataSource9A3016AAName"
+    },
+    "FunctionVersion": "2018-05-29",
+    "Name": "SaleArtistDataResolverFn",
+    "RequestMappingTemplateS3Location": {
+     "Fn::Sub": "s3://cdk-hnb659fds-assets-${AWS::AccountId}-${AWS::Region}/4bde94230f1a37419a38206bd915f916b5a37f7c29edec0a54002cccf3381acd.vtl"
+    },
+    "ResponseMappingTemplateS3Location": {
+     "Fn::Sub": "s3://cdk-hnb659fds-assets-${AWS::AccountId}-${AWS::Region}/dcb70e4856bc9a423e02b8b9e9c2ab3f71479784572d4c04a02d1f5b61a9f9ac.vtl"
+    }
+   },
+   "UpdateReplacePolicy": "Delete",
+   "DeletionPolicy": "Delete",
+   "Metadata": {
+    "aws:cdk:path": "amplify-artiststore-fermindon-sandbox-6d75cdfa17/data/amplifyData/ConnectionStack/SaleArtistDataResolverFn/SaleArtistDataResolverFn.AppSyncFunction"
+   }
+  },
+  "SaleartistResolver": {
+   "Type": "AWS::AppSync::Resolver",
+   "Properties": {
+    "ApiId": {
+     "Ref": "referencetoamplifyartiststorefermindonsandbox6d75cdfa17dataamplifyDataGraphQLAPIEB62845BApiId"
+    },
+    "FieldName": "artist",
+    "Kind": "PIPELINE",
+    "PipelineConfig": {
+     "Functions": [
+      {
+       "Fn::GetAtt": [
+        "Saleartistauth0FunctionSaleartistauth0FunctionAppSyncFunction855183F1",
+        "FunctionId"
+       ]
+      },
+      {
+       "Fn::GetAtt": [
+        "SaleArtistDataResolverFnSaleArtistDataResolverFnAppSyncFunction4C728B37",
+        "FunctionId"
+       ]
+      }
+     ]
+    },
+    "RequestMappingTemplate": {
+     "Fn::Join": [
+      "",
+      [
+       "$util.qr($ctx.stash.put(\"typeName\", \"Sale\"))\n$util.qr($ctx.stash.put(\"fieldName\", \"artist\"))\n$util.qr($ctx.stash.put(\"conditions\", []))\n$util.qr($ctx.stash.put(\"metadata\", {}))\n$util.qr($ctx.stash.metadata.put(\"dataSourceType\", \"AMAZON_DYNAMODB\"))\n$util.qr($ctx.stash.metadata.put(\"apiId\", \"",
+       {
+        "Ref": "referencetoamplifyartiststorefermindonsandbox6d75cdfa17dataamplifyDataGraphQLAPIEB62845BApiId"
+       },
+       "\"))\n$util.qr($ctx.stash.put(\"connectionAttributes\", {}))\n$util.qr($ctx.stash.put(\"tableName\", \"",
+       {
+        "Fn::Select": [
+         1,
+         {
+          "Fn::Split": [
+           "/",
+           {
+            "Fn::Select": [
+             5,
+             {
+              "Fn::Split": [
+               ":",
+               {
+                "Ref": "referencetoamplifyartiststorefermindonsandbox6d75cdfa17dataamplifyDataArtistNestedStackArtistNestedStackResourceD97206A3Outputsamplifyartiststorefermindonsandbox6d75cdfa17dataamplifyDataArtistArtistTable224B696CTableArn"
+               }
+              ]
+             }
+            ]
+           }
+          ]
+         }
+        ]
+       },
+       "\"))\n$util.qr($ctx.stash.put(\"authRole\", \"arn:",
+       {
+        "Ref": "AWS::Partition"
+       },
+       ":sts::",
+       {
+        "Ref": "AWS::AccountId"
+       },
+       ":assumed-role/",
+       {
+        "Ref": "referencetoamplifyartiststorefermindonsandbox6d75cdfa17authNestedStackauthNestedStackResource2C4429D0Outputsamplifyartiststorefermindonsandbox6d75cdfa17authamplifyAuthauthenticatedUserRole22EEA382Ref"
+       },
+       "/CognitoIdentityCredentials\"))\n$util.qr($ctx.stash.put(\"unauthRole\", \"arn:",
+       {
+        "Ref": "AWS::Partition"
+       },
+       ":sts::",
+       {
+        "Ref": "AWS::AccountId"
+       },
+       ":assumed-role/",
+       {
+        "Ref": "referencetoamplifyartiststorefermindonsandbox6d75cdfa17authNestedStackauthNestedStackResource2C4429D0Outputsamplifyartiststorefermindonsandbox6d75cdfa17authamplifyAuthunauthenticatedUserRoleE18B72F2Ref"
+       },
+       "/CognitoIdentityCredentials\"))\n$util.qr($ctx.stash.put(\"identityPoolId\", \"",
+       {
+        "Ref": "referencetoamplifyartiststorefermindonsandbox6d75cdfa17authNestedStackauthNestedStackResource2C4429D0Outputsamplifyartiststorefermindonsandbox6d75cdfa17authamplifyAuthIdentityPoolD0823CB6Ref"
+       },
+       "\"))\n$util.qr($ctx.stash.put(\"adminRoles\", []))\n$util.toJson({})"
+      ]
+     ]
+    },
+    "ResponseMappingTemplate": "$util.toJson($ctx.prev.result)",
+    "TypeName": "Sale"
+   },
+   "UpdateReplacePolicy": "Delete",
+   "DeletionPolicy": "Delete",
+   "Metadata": {
+    "aws:cdk:path": "amplify-artiststore-fermindon-sandbox-6d75cdfa17/data/amplifyData/ConnectionStack/saleArtistResolver"
+   }
+  },
+  "CDKMetadata": {
+   "Type": "AWS::CDK::Metadata",
+   "Properties": {
+    "Analytics": "v2:deflate64:H4sIAAAAAAAA/yXMQQqDQAxA0bO4H1MZofsqdNmFHkDSMcqozYjJKCLevdiuHn/zLdh7BlmCm6SuHdPJv+F4kSi1taIbDW7SHJI3KEIq8LgwkkMR3UhaoJDBeZadHRxlx8/ITn3gMnDn+7jgFabsuCIJ00rLeZrfo1bsPfen4dASDHJbrQVrIU8G8T5dIqv/EFR/v7EbbNmnAAAA"
+   },
+   "Metadata": {
+    "aws:cdk:path": "amplify-artiststore-fermindon-sandbox-6d75cdfa17/data/amplifyData/ConnectionStack/CDKMetadata/Default"
+   },
+   "Condition": "CDKMetadataAvailable"
+  }
+ },
+ "Conditions": {
+  "CDKMetadataAvailable": {
+   "Fn::Or": [
+    {
+     "Fn::Or": [
+      {
+       "Fn::Equals": [
+        {
+         "Ref": "AWS::Region"
+        },
+        "af-south-1"
+       ]
+      },
+      {
+       "Fn::Equals": [
+        {
+         "Ref": "AWS::Region"
+        },
+        "ap-east-1"
+       ]
+      },
+      {
+       "Fn::Equals": [
+        {
+         "Ref": "AWS::Region"
+        },
+        "ap-northeast-1"
+       ]
+      },
+      {
+       "Fn::Equals": [
+        {
+         "Ref": "AWS::Region"
+        },
+        "ap-northeast-2"
+       ]
+      },
+      {
+       "Fn::Equals": [
+        {
+         "Ref": "AWS::Region"
+        },
+        "ap-northeast-3"
+       ]
+      },
+      {
+       "Fn::Equals": [
+        {
+         "Ref": "AWS::Region"
+        },
+        "ap-south-1"
+       ]
+      },
+      {
+       "Fn::Equals": [
+        {
+         "Ref": "AWS::Region"
+        },
+        "ap-south-2"
+       ]
+      },
+      {
+       "Fn::Equals": [
+        {
+         "Ref": "AWS::Region"
+        },
+        "ap-southeast-1"
+       ]
+      },
+      {
+       "Fn::Equals": [
+        {
+         "Ref": "AWS::Region"
+        },
+        "ap-southeast-2"
+       ]
+      },
+      {
+       "Fn::Equals": [
+        {
+         "Ref": "AWS::Region"
+        },
+        "ap-southeast-3"
+       ]
+      }
+     ]
+    },
+    {
+     "Fn::Or": [
+      {
+       "Fn::Equals": [
+        {
+         "Ref": "AWS::Region"
+        },
+        "ap-southeast-4"
+       ]
+      },
+      {
+       "Fn::Equals": [
+        {
+         "Ref": "AWS::Region"
+        },
+        "ca-central-1"
+       ]
+      },
+      {
+       "Fn::Equals": [
+        {
+         "Ref": "AWS::Region"
+        },
+        "ca-west-1"
+       ]
+      },
+      {
+       "Fn::Equals": [
+        {
+         "Ref": "AWS::Region"
+        },
+        "cn-north-1"
+       ]
+      },
+      {
+       "Fn::Equals": [
+        {
+         "Ref": "AWS::Region"
+        },
+        "cn-northwest-1"
+       ]
+      },
+      {
+       "Fn::Equals": [
+        {
+         "Ref": "AWS::Region"
+        },
+        "eu-central-1"
+       ]
+      },
+      {
+       "Fn::Equals": [
+        {
+         "Ref": "AWS::Region"
+        },
+        "eu-central-2"
+       ]
+      },
+      {
+       "Fn::Equals": [
+        {
+         "Ref": "AWS::Region"
+        },
+        "eu-north-1"
+       ]
+      },
+      {
+       "Fn::Equals": [
+        {
+         "Ref": "AWS::Region"
+        },
+        "eu-south-1"
+       ]
+      },
+      {
+       "Fn::Equals": [
+        {
+         "Ref": "AWS::Region"
+        },
+        "eu-south-2"
+       ]
+      }
+     ]
+    },
+    {
+     "Fn::Or": [
+      {
+       "Fn::Equals": [
+        {
+         "Ref": "AWS::Region"
+        },
+        "eu-west-1"
+       ]
+      },
+      {
+       "Fn::Equals": [
+        {
+         "Ref": "AWS::Region"
+        },
+        "eu-west-2"
+       ]
+      },
+      {
+       "Fn::Equals": [
+        {
+         "Ref": "AWS::Region"
+        },
+        "eu-west-3"
+       ]
+      },
+      {
+       "Fn::Equals": [
+        {
+         "Ref": "AWS::Region"
+        },
+        "il-central-1"
+       ]
+      },
+      {
+       "Fn::Equals": [
+        {
+         "Ref": "AWS::Region"
+        },
+        "me-central-1"
+       ]
+      },
+      {
+       "Fn::Equals": [
+        {
+         "Ref": "AWS::Region"
+        },
+        "me-south-1"
+       ]
+      },
+      {
+       "Fn::Equals": [
+        {
+         "Ref": "AWS::Region"
+        },
+        "sa-east-1"
+       ]
+      },
+      {
+       "Fn::Equals": [
+        {
+         "Ref": "AWS::Region"
+        },
+        "us-east-1"
+       ]
+      },
+      {
+       "Fn::Equals": [
+        {
+         "Ref": "AWS::Region"
+        },
+        "us-east-2"
+       ]
+      },
+      {
+       "Fn::Equals": [
+        {
+         "Ref": "AWS::Region"
+        },
+        "us-west-1"
+       ]
+      }
+     ]
+    },
+    {
+     "Fn::Equals": [
+      {
+       "Ref": "AWS::Region"
+      },
+      "us-west-2"
+     ]
+    }
+   ]
+  }
+ },
+ "Parameters": {
+  "referencetoamplifyartiststorefermindonsandbox6d75cdfa17dataamplifyDataGraphQLAPIEB62845BApiId": {
+   "Type": "String"
+  },
+  "referencetoamplifyartiststorefermindonsandbox6d75cdfa17dataamplifyDataGraphQLAPINONEDS71411B85Name": {
+   "Type": "String"
+  },
+  "referencetoamplifyartiststorefermindonsandbox6d75cdfa17dataamplifyDataArtworkNestedStackArtworkNestedStackResourceE71B6C12Outputsamplifyartiststorefermindonsandbox6d75cdfa17dataamplifyDataArtworkArtworkDataSource7D7B0FCBName": {
+   "Type": "String"
+  },
+  "referencetoamplifyartiststorefermindonsandbox6d75cdfa17dataamplifyDataArtworkNestedStackArtworkNestedStackResourceE71B6C12Outputsamplifyartiststorefermindonsandbox6d75cdfa17dataamplifyDataArtworkArtworkTableC2E2A634TableArn": {
+   "Type": "String"
+  },
+  "referencetoamplifyartiststorefermindonsandbox6d75cdfa17authNestedStackauthNestedStackResource2C4429D0Outputsamplifyartiststorefermindonsandbox6d75cdfa17authamplifyAuthauthenticatedUserRole22EEA382Ref": {
+   "Type": "String"
+  },
+  "referencetoamplifyartiststorefermindonsandbox6d75cdfa17authNestedStackauthNestedStackResource2C4429D0Outputsamplifyartiststorefermindonsandbox6d75cdfa17authamplifyAuthunauthenticatedUserRoleE18B72F2Ref": {
+   "Type": "String"
+  },
+  "referencetoamplifyartiststorefermindonsandbox6d75cdfa17authNestedStackauthNestedStackResource2C4429D0Outputsamplifyartiststorefermindonsandbox6d75cdfa17authamplifyAuthIdentityPoolD0823CB6Ref": {
+   "Type": "String"
+  },
+  "referencetoamplifyartiststorefermindonsandbox6d75cdfa17dataamplifyDataSaleNestedStackSaleNestedStackResourceBD9533BAOutputsamplifyartiststorefermindonsandbox6d75cdfa17dataamplifyDataSaleSaleDataSource56322010Name": {
+   "Type": "String"
+  },
+  "referencetoamplifyartiststorefermindonsandbox6d75cdfa17dataamplifyDataSaleNestedStackSaleNestedStackResourceBD9533BAOutputsamplifyartiststorefermindonsandbox6d75cdfa17dataamplifyDataSaleSaleTableF27D5E12TableArn": {
+   "Type": "String"
+  },
+  "referencetoamplifyartiststorefermindonsandbox6d75cdfa17dataamplifyDataArtistNestedStackArtistNestedStackResourceD97206A3Outputsamplifyartiststorefermindonsandbox6d75cdfa17dataamplifyDataArtistArtistDataSource9A3016AAName": {
+   "Type": "String"
+  },
+  "referencetoamplifyartiststorefermindonsandbox6d75cdfa17dataamplifyDataArtistNestedStackArtistNestedStackResourceD97206A3Outputsamplifyartiststorefermindonsandbox6d75cdfa17dataamplifyDataArtistArtistTable224B696CTableArn": {
+   "Type": "String"
+  }
+ }
+}

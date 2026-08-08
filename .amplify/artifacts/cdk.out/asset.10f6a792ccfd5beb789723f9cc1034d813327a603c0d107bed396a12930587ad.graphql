@@ -1,0 +1,461 @@
+type Artist @aws_iam @aws_cognito_user_pools {
+  name: String!
+  email: String!
+  bio: String
+  imageUrl: String
+  status: String
+  artworks(filter: ModelArtworkFilterInput, sortDirection: ModelSortDirection, limit: Int, nextToken: String): ModelArtworkConnection
+  sales(filter: ModelSaleFilterInput, sortDirection: ModelSortDirection, limit: Int, nextToken: String): ModelSaleConnection
+  id: ID!
+  createdAt: AWSDateTime!
+  updatedAt: AWSDateTime!
+  owner: String
+}
+
+type Artwork @aws_iam @aws_cognito_user_pools {
+  title: String!
+  description: String
+  imageUrl: String!
+  price: Float!
+  medium: String
+  dimensions: String
+  artistId: ID!
+  artist: Artist
+  id: ID!
+  createdAt: AWSDateTime!
+  updatedAt: AWSDateTime!
+  owner: String
+}
+
+type Sale @aws_iam @aws_cognito_user_pools {
+  artworkId: ID!
+  artistId: ID!
+  buyerEmail: String!
+  amount: Float!
+  commission: Float!
+  stripePaymentIntentId: String
+  status: String
+  artist: Artist
+  id: ID!
+  createdAt: AWSDateTime!
+  updatedAt: AWSDateTime!
+  owner: String
+}
+
+input AmplifyAIConversationTurnErrorInput {
+  errorType: String!
+  message: String!
+}
+
+input ModelStringInput {
+  ne: String
+  eq: String
+  le: String
+  lt: String
+  ge: String
+  gt: String
+  contains: String
+  notContains: String
+  between: [String]
+  beginsWith: String
+  attributeExists: Boolean
+  attributeType: ModelAttributeTypes
+  size: ModelSizeInput
+}
+
+input ModelIntInput {
+  ne: Int
+  eq: Int
+  le: Int
+  lt: Int
+  ge: Int
+  gt: Int
+  between: [Int]
+  attributeExists: Boolean
+  attributeType: ModelAttributeTypes
+}
+
+input ModelFloatInput {
+  ne: Float
+  eq: Float
+  le: Float
+  lt: Float
+  ge: Float
+  gt: Float
+  between: [Float]
+  attributeExists: Boolean
+  attributeType: ModelAttributeTypes
+}
+
+input ModelBooleanInput {
+  ne: Boolean
+  eq: Boolean
+  attributeExists: Boolean
+  attributeType: ModelAttributeTypes
+}
+
+input ModelIDInput {
+  ne: ID
+  eq: ID
+  le: ID
+  lt: ID
+  ge: ID
+  gt: ID
+  contains: ID
+  notContains: ID
+  between: [ID]
+  beginsWith: ID
+  attributeExists: Boolean
+  attributeType: ModelAttributeTypes
+  size: ModelSizeInput
+}
+
+input ModelSubscriptionStringInput {
+  ne: String
+  eq: String
+  le: String
+  lt: String
+  ge: String
+  gt: String
+  contains: String
+  notContains: String
+  between: [String]
+  beginsWith: String
+  in: [String]
+  notIn: [String]
+}
+
+input ModelSubscriptionIntInput {
+  ne: Int
+  eq: Int
+  le: Int
+  lt: Int
+  ge: Int
+  gt: Int
+  between: [Int]
+  in: [Int]
+  notIn: [Int]
+}
+
+input ModelSubscriptionFloatInput {
+  ne: Float
+  eq: Float
+  le: Float
+  lt: Float
+  ge: Float
+  gt: Float
+  between: [Float]
+  in: [Float]
+  notIn: [Float]
+}
+
+input ModelSubscriptionBooleanInput {
+  ne: Boolean
+  eq: Boolean
+}
+
+input ModelSubscriptionIDInput {
+  ne: ID
+  eq: ID
+  le: ID
+  lt: ID
+  ge: ID
+  gt: ID
+  contains: ID
+  notContains: ID
+  between: [ID]
+  beginsWith: ID
+  in: [ID]
+  notIn: [ID]
+}
+
+enum ModelAttributeTypes {
+  binary
+  binarySet
+  bool
+  list
+  map
+  number
+  numberSet
+  string
+  stringSet
+  _null
+}
+
+input ModelSizeInput {
+  ne: Int
+  eq: Int
+  le: Int
+  lt: Int
+  ge: Int
+  gt: Int
+  between: [Int]
+}
+
+enum ModelSortDirection {
+  ASC
+  DESC
+}
+
+type ModelArtistConnection @aws_iam @aws_cognito_user_pools {
+  items: [Artist]!
+  nextToken: String
+}
+
+input ModelArtistFilterInput {
+  name: ModelStringInput
+  email: ModelStringInput
+  bio: ModelStringInput
+  imageUrl: ModelStringInput
+  status: ModelStringInput
+  id: ModelIDInput
+  createdAt: ModelStringInput
+  updatedAt: ModelStringInput
+  and: [ModelArtistFilterInput]
+  or: [ModelArtistFilterInput]
+  not: ModelArtistFilterInput
+  owner: ModelStringInput
+}
+
+type Query {
+  getArtist(id: ID!): Artist @aws_iam @aws_cognito_user_pools
+  listArtists(filter: ModelArtistFilterInput, limit: Int, nextToken: String): ModelArtistConnection @aws_iam @aws_cognito_user_pools
+  getArtwork(id: ID!): Artwork @aws_iam @aws_cognito_user_pools
+  listArtworks(filter: ModelArtworkFilterInput, limit: Int, nextToken: String): ModelArtworkConnection @aws_iam @aws_cognito_user_pools
+  getSale(id: ID!): Sale @aws_iam @aws_cognito_user_pools
+  listSales(filter: ModelSaleFilterInput, limit: Int, nextToken: String): ModelSaleConnection @aws_iam @aws_cognito_user_pools
+}
+
+input ModelArtistConditionInput {
+  name: ModelStringInput
+  email: ModelStringInput
+  bio: ModelStringInput
+  imageUrl: ModelStringInput
+  status: ModelStringInput
+  and: [ModelArtistConditionInput]
+  or: [ModelArtistConditionInput]
+  not: ModelArtistConditionInput
+  createdAt: ModelStringInput
+  updatedAt: ModelStringInput
+  owner: ModelStringInput
+}
+
+input CreateArtistInput {
+  name: String!
+  email: String!
+  bio: String
+  imageUrl: String
+  status: String
+  id: ID
+}
+
+input UpdateArtistInput {
+  name: String
+  email: String
+  bio: String
+  imageUrl: String
+  status: String
+  id: ID!
+}
+
+input DeleteArtistInput {
+  id: ID!
+}
+
+type Mutation {
+  createArtist(input: CreateArtistInput!, condition: ModelArtistConditionInput): Artist @aws_iam @aws_cognito_user_pools
+  updateArtist(input: UpdateArtistInput!, condition: ModelArtistConditionInput): Artist @aws_iam @aws_cognito_user_pools
+  deleteArtist(input: DeleteArtistInput!, condition: ModelArtistConditionInput): Artist @aws_iam @aws_cognito_user_pools
+  createArtwork(input: CreateArtworkInput!, condition: ModelArtworkConditionInput): Artwork @aws_iam @aws_cognito_user_pools
+  updateArtwork(input: UpdateArtworkInput!, condition: ModelArtworkConditionInput): Artwork @aws_iam @aws_cognito_user_pools
+  deleteArtwork(input: DeleteArtworkInput!, condition: ModelArtworkConditionInput): Artwork @aws_iam @aws_cognito_user_pools
+  createSale(input: CreateSaleInput!, condition: ModelSaleConditionInput): Sale @aws_iam @aws_cognito_user_pools
+  updateSale(input: UpdateSaleInput!, condition: ModelSaleConditionInput): Sale @aws_iam @aws_cognito_user_pools
+  deleteSale(input: DeleteSaleInput!, condition: ModelSaleConditionInput): Sale @aws_iam @aws_cognito_user_pools
+}
+
+input ModelSubscriptionArtistFilterInput {
+  name: ModelSubscriptionStringInput
+  email: ModelSubscriptionStringInput
+  bio: ModelSubscriptionStringInput
+  imageUrl: ModelSubscriptionStringInput
+  status: ModelSubscriptionStringInput
+  id: ModelSubscriptionIDInput
+  createdAt: ModelSubscriptionStringInput
+  updatedAt: ModelSubscriptionStringInput
+  and: [ModelSubscriptionArtistFilterInput]
+  or: [ModelSubscriptionArtistFilterInput]
+  owner: ModelStringInput
+}
+
+type Subscription {
+  onCreateArtist(filter: ModelSubscriptionArtistFilterInput, owner: String): Artist @aws_subscribe(mutations: ["createArtist"]) @aws_iam @aws_cognito_user_pools
+  onUpdateArtist(filter: ModelSubscriptionArtistFilterInput, owner: String): Artist @aws_subscribe(mutations: ["updateArtist"]) @aws_iam @aws_cognito_user_pools
+  onDeleteArtist(filter: ModelSubscriptionArtistFilterInput, owner: String): Artist @aws_subscribe(mutations: ["deleteArtist"]) @aws_iam @aws_cognito_user_pools
+  onCreateArtwork(filter: ModelSubscriptionArtworkFilterInput, owner: String): Artwork @aws_subscribe(mutations: ["createArtwork"]) @aws_iam @aws_cognito_user_pools
+  onUpdateArtwork(filter: ModelSubscriptionArtworkFilterInput, owner: String): Artwork @aws_subscribe(mutations: ["updateArtwork"]) @aws_iam @aws_cognito_user_pools
+  onDeleteArtwork(filter: ModelSubscriptionArtworkFilterInput, owner: String): Artwork @aws_subscribe(mutations: ["deleteArtwork"]) @aws_iam @aws_cognito_user_pools
+  onCreateSale(filter: ModelSubscriptionSaleFilterInput, owner: String): Sale @aws_subscribe(mutations: ["createSale"]) @aws_iam @aws_cognito_user_pools
+  onUpdateSale(filter: ModelSubscriptionSaleFilterInput, owner: String): Sale @aws_subscribe(mutations: ["updateSale"]) @aws_iam @aws_cognito_user_pools
+  onDeleteSale(filter: ModelSubscriptionSaleFilterInput, owner: String): Sale @aws_subscribe(mutations: ["deleteSale"]) @aws_iam @aws_cognito_user_pools
+}
+
+type ModelArtworkConnection @aws_iam @aws_cognito_user_pools {
+  items: [Artwork]!
+  nextToken: String
+}
+
+input ModelArtworkFilterInput {
+  title: ModelStringInput
+  description: ModelStringInput
+  imageUrl: ModelStringInput
+  price: ModelFloatInput
+  medium: ModelStringInput
+  dimensions: ModelStringInput
+  artistId: ModelIDInput
+  id: ModelIDInput
+  createdAt: ModelStringInput
+  updatedAt: ModelStringInput
+  and: [ModelArtworkFilterInput]
+  or: [ModelArtworkFilterInput]
+  not: ModelArtworkFilterInput
+  owner: ModelStringInput
+}
+
+input ModelArtworkConditionInput {
+  title: ModelStringInput
+  description: ModelStringInput
+  imageUrl: ModelStringInput
+  price: ModelFloatInput
+  medium: ModelStringInput
+  dimensions: ModelStringInput
+  artistId: ModelIDInput
+  and: [ModelArtworkConditionInput]
+  or: [ModelArtworkConditionInput]
+  not: ModelArtworkConditionInput
+  createdAt: ModelStringInput
+  updatedAt: ModelStringInput
+  owner: ModelStringInput
+}
+
+input CreateArtworkInput {
+  title: String!
+  description: String
+  imageUrl: String!
+  price: Float!
+  medium: String
+  dimensions: String
+  artistId: ID!
+  id: ID
+}
+
+input UpdateArtworkInput {
+  title: String
+  description: String
+  imageUrl: String
+  price: Float
+  medium: String
+  dimensions: String
+  artistId: ID
+  id: ID!
+}
+
+input DeleteArtworkInput {
+  id: ID!
+}
+
+input ModelSubscriptionArtworkFilterInput {
+  title: ModelSubscriptionStringInput
+  description: ModelSubscriptionStringInput
+  imageUrl: ModelSubscriptionStringInput
+  price: ModelSubscriptionFloatInput
+  medium: ModelSubscriptionStringInput
+  dimensions: ModelSubscriptionStringInput
+  artistId: ModelSubscriptionIDInput
+  id: ModelSubscriptionIDInput
+  createdAt: ModelSubscriptionStringInput
+  updatedAt: ModelSubscriptionStringInput
+  and: [ModelSubscriptionArtworkFilterInput]
+  or: [ModelSubscriptionArtworkFilterInput]
+  owner: ModelStringInput
+}
+
+type ModelSaleConnection @aws_iam @aws_cognito_user_pools {
+  items: [Sale]!
+  nextToken: String
+}
+
+input ModelSaleFilterInput {
+  artworkId: ModelIDInput
+  artistId: ModelIDInput
+  buyerEmail: ModelStringInput
+  amount: ModelFloatInput
+  commission: ModelFloatInput
+  stripePaymentIntentId: ModelStringInput
+  status: ModelStringInput
+  id: ModelIDInput
+  createdAt: ModelStringInput
+  updatedAt: ModelStringInput
+  and: [ModelSaleFilterInput]
+  or: [ModelSaleFilterInput]
+  not: ModelSaleFilterInput
+  owner: ModelStringInput
+}
+
+input ModelSaleConditionInput {
+  artworkId: ModelIDInput
+  artistId: ModelIDInput
+  buyerEmail: ModelStringInput
+  amount: ModelFloatInput
+  commission: ModelFloatInput
+  stripePaymentIntentId: ModelStringInput
+  status: ModelStringInput
+  and: [ModelSaleConditionInput]
+  or: [ModelSaleConditionInput]
+  not: ModelSaleConditionInput
+  createdAt: ModelStringInput
+  updatedAt: ModelStringInput
+  owner: ModelStringInput
+}
+
+input CreateSaleInput {
+  artworkId: ID!
+  artistId: ID!
+  buyerEmail: String!
+  amount: Float!
+  commission: Float!
+  stripePaymentIntentId: String
+  status: String
+  id: ID
+}
+
+input UpdateSaleInput {
+  artworkId: ID
+  artistId: ID
+  buyerEmail: String
+  amount: Float
+  commission: Float
+  stripePaymentIntentId: String
+  status: String
+  id: ID!
+}
+
+input DeleteSaleInput {
+  id: ID!
+}
+
+input ModelSubscriptionSaleFilterInput {
+  artworkId: ModelSubscriptionIDInput
+  artistId: ModelSubscriptionIDInput
+  buyerEmail: ModelSubscriptionStringInput
+  amount: ModelSubscriptionFloatInput
+  commission: ModelSubscriptionFloatInput
+  stripePaymentIntentId: ModelSubscriptionStringInput
+  status: ModelSubscriptionStringInput
+  id: ModelSubscriptionIDInput
+  createdAt: ModelSubscriptionStringInput
+  updatedAt: ModelSubscriptionStringInput
+  and: [ModelSubscriptionSaleFilterInput]
+  or: [ModelSubscriptionSaleFilterInput]
+  owner: ModelStringInput
+}

@@ -1,0 +1,40 @@
+type Artist @model @auth(rules: [{allow: owner, ownerField: "owner"},
+  {allow: private, operations: [read]},
+  {allow: groups, operations: [read, create, update, delete], groups: ["admins"]}])
+{
+  name: String!
+  email: String!
+  bio: String
+  imageUrl: String
+  status: String @default(value: "pending")
+  artworks: [Artwork] @hasMany(references: ["artistId"])
+  sales: [Sale] @hasMany(references: ["artistId"])
+}
+
+type Artwork @model @auth(rules: [{allow: owner, ownerField: "owner"},
+  {allow: private, operations: [read]},
+  {allow: groups, operations: [read, create, update, delete], groups: ["admins"]}])
+{
+  title: String!
+  description: String
+  imageUrl: String!
+  price: Float!
+  medium: String
+  dimensions: String
+  artistId: ID!
+  artist: Artist @belongsTo(references: ["artistId"])
+}
+
+type Sale @model @auth(rules: [{allow: owner, ownerField: "owner"},
+  {allow: private, operations: [read]},
+  {allow: groups, operations: [read, create, update, delete], groups: ["admins"]}])
+{
+  artworkId: ID!
+  artistId: ID!
+  buyerEmail: String!
+  amount: Float!
+  commission: Float!
+  stripePaymentIntentId: String
+  status: String @default(value: "pending")
+  artist: Artist @belongsTo(references: ["artistId"])
+}

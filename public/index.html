@@ -1,0 +1,630 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Artfolio — Artist Marketplace</title>
+  <style>
+    :root {
+      --bg: #fafafa;
+      --surface: #ffffff;
+      --surface2: #f5f5f5;
+      --text: #111111;
+      --text2: #555555;
+      --text3: #999999;
+      --border: #e5e5e5;
+      --accent: #000000;
+      --accent2: #333333;
+      --success: #16a34a;
+      --warn: #ea580c;
+      --radius: 12px;
+      --radius-sm: 8px;
+      --shadow: 0 1px 3px rgba(0,0,0,0.04), 0 1px 2px rgba(0,0,0,0.06);
+      --shadow-md: 0 4px 16px rgba(0,0,0,0.06), 0 2px 4px rgba(0,0,0,0.04);
+      --shadow-lg: 0 12px 40px rgba(0,0,0,0.08), 0 4px 8px rgba(0,0,0,0.04);
+      --transition: 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+      background: var(--bg); color: var(--text); line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+    a { color: var(--text); text-decoration: none; transition: color var(--transition); }
+    a:hover { opacity: 0.7; }
+
+    /* Navigation */
+    nav {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 16px 32px; border-bottom: 1px solid transparent;
+      position: sticky; top: 0; z-index: 100;
+      background: rgba(250,250,250,0.85);
+      backdrop-filter: blur(16px) saturate(180%);
+      transition: border-color var(--transition), box-shadow var(--transition);
+    }
+    nav.scrolled { border-color: var(--border); box-shadow: var(--shadow); }
+    .logo {
+      font-size: 22px; font-weight: 700; letter-spacing: -0.5px;
+      display: flex; align-items: center; gap: 8px;
+    }
+    .logo-dot { width: 8px; height: 8px; background: var(--accent); border-radius: 50%; }
+    .nav-links { display: flex; gap: 24px; align-items: center; }
+    .nav-links a { font-size: 14px; font-weight: 500; color: var(--text2); }
+    .nav-links a:hover { color: var(--text); opacity: 1; }
+    .btn {
+      padding: 10px 20px; border-radius: var(--radius-sm); font-size: 14px;
+      font-weight: 600; cursor: pointer; border: none; transition: all var(--transition);
+      display: inline-flex; align-items: center; gap: 6px;
+      font-family: inherit; letter-spacing: -0.2px;
+    }
+    .btn-primary { background: var(--accent); color: #fff; }
+    .btn-primary:hover { background: var(--accent2); transform: translateY(-1px); box-shadow: var(--shadow-md); }
+    .btn-outline { background: transparent; color: var(--text); border: 1.5px solid var(--border); }
+    .btn-outline:hover { border-color: var(--accent); background: var(--surface2); }
+    .btn-sm { padding: 6px 14px; font-size: 12px; }
+    .btn-danger { background: #fef2f2; color: #dc2626; border: 1px solid #fecaca; }
+    .btn-danger:hover { background: #fee2e2; }
+    .btn-success { background: #f0fdf4; color: #16a34a; border: 1px solid #bbf7d0; }
+
+    /* Hero */
+    .hero {
+      text-align: center; padding: 100px 32px 80px; max-width: 720px; margin: 0 auto;
+      animation: fadeUp 0.6s ease-out;
+    }
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(24px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .hero-tag {
+      display: inline-block; padding: 6px 16px; border-radius: 50px;
+      background: var(--surface2); font-size: 13px; font-weight: 600;
+      color: var(--text2); margin-bottom: 24px; letter-spacing: -0.2px;
+    }
+    .hero h1 {
+      font-size: clamp(36px, 6vw, 56px); font-weight: 800;
+      letter-spacing: -2px; line-height: 1.1; margin-bottom: 20px;
+    }
+    .hero h1 span {
+      background: linear-gradient(135deg, var(--accent) 30%, #555);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    .hero p { font-size: 18px; color: var(--text2); max-width: 500px; margin: 0 auto 36px; font-weight: 400; }
+    .hero-buttons { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+
+    /* Gallery */
+    .section { padding: 48px 32px; max-width: 1280px; margin: 0 auto; }
+    .section-header {
+      display: flex; justify-content: space-between; align-items: baseline;
+      margin-bottom: 36px; flex-wrap: wrap; gap: 12px;
+    }
+    .section-header h2 { font-size: 24px; font-weight: 700; letter-spacing: -0.5px; }
+    .section-header p { color: var(--text3); font-size: 14px; }
+    .gallery {
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 24px;
+    }
+    .art-card {
+      background: var(--surface); border-radius: var(--radius);
+      overflow: hidden; cursor: pointer; transition: all var(--transition);
+      box-shadow: var(--shadow);
+    }
+    .art-card:hover {
+      transform: translateY(-4px); box-shadow: var(--shadow-lg);
+    }
+    .art-card-img {
+      width: 100%; aspect-ratio: 4/5; object-fit: cover;
+      background: var(--surface2); transition: transform 0.5s ease;
+    }
+    .art-card:hover .art-card-img { transform: scale(1.03); }
+    .art-card-body { padding: 16px; }
+    .art-card-title { font-size: 15px; font-weight: 600; margin-bottom: 4px; }
+    .art-card-artist { font-size: 13px; color: var(--text3); margin-bottom: 8px; }
+    .art-card-footer { display: flex; justify-content: space-between; align-items: center; }
+    .art-card-price { font-size: 16px; font-weight: 700; }
+    .art-card-badge {
+      font-size: 11px; padding: 3px 10px; border-radius: 50px;
+      background: var(--surface2); color: var(--text2); font-weight: 600;
+      text-transform: uppercase; letter-spacing: 0.5px;
+    }
+
+    /* Artwork Detail */
+    .artwork-detail {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 60px;
+      padding: 60px 32px; max-width: 1100px; margin: 0 auto;
+      animation: fadeUp 0.4s ease-out;
+    }
+    .artwork-detail img {
+      width: 100%; border-radius: var(--radius); box-shadow: var(--shadow-lg);
+    }
+    .artwork-info h1 { font-size: 32px; font-weight: 700; letter-spacing: -1px; margin-bottom: 8px; }
+    .artwork-info .artist-name { font-size: 16px; color: var(--text3); margin-bottom: 28px; }
+    .artwork-info .price { font-size: 32px; font-weight: 700; margin-bottom: 24px; }
+    .artwork-info .description { font-size: 15px; color: var(--text2); margin-bottom: 40px; line-height: 1.8; }
+
+    /* Forms */
+    .form-container { max-width: 440px; margin: 60px auto; padding: 0 24px; animation: fadeUp 0.3s ease-out; }
+    .form-card {
+      background: var(--surface); border-radius: var(--radius); padding: 40px 32px;
+      box-shadow: var(--shadow-md); border: 1px solid var(--border);
+    }
+    .form-card h1 { font-size: 24px; font-weight: 700; margin-bottom: 8px; letter-spacing: -0.5px; }
+    .form-card .subtitle { font-size: 14px; color: var(--text3); margin-bottom: 32px; }
+    .form-group { margin-bottom: 20px; }
+    .form-group label {
+      display: block; font-size: 13px; font-weight: 600; color: var(--text2);
+      margin-bottom: 6px; letter-spacing: -0.2px;
+    }
+    .form-group input, .form-group textarea, .form-group select {
+      width: 100%; padding: 12px 14px; border: 1.5px solid var(--border);
+      font-size: 15px; font-family: inherit; border-radius: var(--radius-sm);
+      transition: border-color var(--transition); background: var(--bg);
+      color: var(--text);
+    }
+    .form-group input:focus, .form-group textarea:focus, .form-group select:focus {
+      outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px rgba(0,0,0,0.06);
+    }
+    .form-group textarea { min-height: 100px; resize: vertical; }
+    .form-card .btn { width: 100%; margin-top: 8px; padding: 14px; }
+    .form-footer { text-align: center; margin-top: 20px; font-size: 14px; color: var(--text3); }
+    .form-footer a { font-weight: 600; }
+
+    /* Dashboard */
+    .dashboard { max-width: 1000px; margin: 0 auto; padding: 48px 32px; animation: fadeUp 0.3s ease-out; }
+    .dash-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 36px; flex-wrap: wrap; gap: 12px; }
+    .dash-header h1 { font-size: 28px; font-weight: 700; letter-spacing: -0.5px; }
+    .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 16px; margin-bottom: 40px; }
+    .stat-card {
+      background: var(--surface); padding: 20px; border-radius: var(--radius);
+      box-shadow: var(--shadow); border: 1px solid var(--border);
+      transition: transform var(--transition);
+    }
+    .stat-card:hover { transform: translateY(-2px); }
+    .stat-icon { font-size: 24px; margin-bottom: 8px; }
+    .stat-value { font-size: 28px; font-weight: 700; letter-spacing: -1px; }
+    .stat-label { font-size: 12px; color: var(--text3); text-transform: uppercase; letter-spacing: 0.5px; font-weight: 600; margin-top: 2px; }
+    .dashboard-section { margin-bottom: 40px; }
+    .dashboard-section h2 { font-size: 18px; font-weight: 700; margin-bottom: 16px; letter-spacing: -0.3px; }
+    table { width: 100%; border-collapse: collapse; background: var(--surface); border-radius: var(--radius); overflow: hidden; box-shadow: var(--shadow); border: 1px solid var(--border); }
+    th, td { padding: 14px 16px; text-align: left; font-size: 14px; }
+    th { font-weight: 600; font-size: 12px; text-transform: uppercase; letter-spacing: 0.5px; color: var(--text3); background: var(--surface2); }
+    td { border-top: 1px solid var(--border); }
+    .badge {
+      display: inline-block; padding: 3px 10px; border-radius: 50px;
+      font-size: 12px; font-weight: 600;
+    }
+    .badge-approved { background: #f0fdf4; color: #16a34a; }
+    .badge-pending { background: #fff7ed; color: #ea580c; }
+
+    /* Upload */
+    .upload-preview {
+      width: 100%; aspect-ratio: 16/9; border: 2px dashed var(--border);
+      border-radius: var(--radius-sm); display: flex; align-items: center;
+      justify-content: center; cursor: pointer; transition: all var(--transition);
+      background: var(--bg); overflow: hidden;
+    }
+    .upload-preview:hover { border-color: var(--accent); background: var(--surface2); }
+    .upload-preview img { width: 100%; height: 100%; object-fit: cover; }
+    .upload-placeholder { text-align: center; color: var(--text3); }
+    .upload-placeholder .icon { font-size: 36px; margin-bottom: 8px; }
+    .upload-placeholder span { font-size: 14px; display: block; }
+
+    /* Toast */
+    .toast {
+      position: fixed; bottom: 24px; right: 24px;
+      padding: 14px 24px; background: var(--accent); color: #fff;
+      border-radius: var(--radius-sm); font-size: 14px; font-weight: 600;
+      z-index: 1000; opacity: 0; transform: translateY(12px);
+      transition: all 0.3s; box-shadow: var(--shadow-lg);
+    }
+    .toast.show { opacity: 1; transform: translateY(0); }
+    .toast.error { background: #dc2626; }
+
+    /* Empty State */
+    .empty-state {
+      text-align: center; padding: 60px 20px; color: var(--text3);
+    }
+    .empty-state .icon { font-size: 48px; margin-bottom: 16px; opacity: 0.5; }
+    .empty-state h3 { font-size: 18px; font-weight: 600; color: var(--text2); margin-bottom: 8px; }
+    .empty-state p { font-size: 14px; }
+
+    /* Footer */
+    footer {
+      text-align: center; padding: 32px; color: var(--text3); font-size: 13px;
+      border-top: 1px solid var(--border); margin-top: 40px;
+    }
+
+    /* Skeleton loader */
+    @keyframes shimmer { 0% { background-position: -200% 0; } 100% { background-position: 200% 0; } }
+    .skeleton {
+      background: linear-gradient(90deg, var(--surface2) 25%, var(--border) 50%, var(--surface2) 75%);
+      background-size: 200% 100%; animation: shimmer 1.5s infinite; border-radius: var(--radius-sm);
+    }
+
+    /* Responsive */
+    @media (max-width: 768px) {
+      nav { padding: 12px 16px; }
+      .nav-links { gap: 12px; }
+      .nav-links a { font-size: 12px; }
+      .hero { padding: 60px 20px 50px; }
+      .hero h1 { font-size: 32px; letter-spacing: -1px; }
+      .section { padding: 32px 16px; }
+      .artwork-detail { grid-template-columns: 1fr; gap: 32px; padding: 40px 16px; }
+      .gallery { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; }
+      .dashboard { padding: 32px 16px; }
+      .form-card { padding: 24px 20px; }
+      .stats-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+    }
+  </style>
+</head>
+<body>
+  <nav id="navbar">
+    <a href="/" class="logo"><span class="logo-dot"></span>Artfolio</a>
+    <div class="nav-links">
+      <a href="#" onclick="event.preventDefault();scrollToGallery()">Browse</a>
+      <a href="#" id="nav-signup">Sign Up</a>
+      <a href="#" id="nav-login">Login</a>
+      <a href="#" id="nav-dashboard" style="display:none">Dashboard</a>
+      <button class="btn btn-outline btn-sm" id="nav-logout" style="display:none" onclick="doLogout()">Logout</button>
+    </div>
+  </nav>
+
+  <div id="app"></div>
+  <div id="toast" class="toast"></div>
+  <footer>&copy; 2026 Artfolio — Independent Artist Marketplace</footer>
+
+  <script>
+    const API = 'https://u05aaej3d1.execute-api.us-east-1.amazonaws.com';
+    let currentUser = null;
+    let artistId = null;
+
+    // Nav scroll effect
+    window.addEventListener('scroll', () => {
+      document.getElementById('navbar').classList.toggle('scrolled', window.scrollY > 10);
+    });
+
+    function toast(msg, isError = false) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.className = 'toast show' + (isError ? ' error' : '');
+      setTimeout(() => t.classList.remove('show'), 3500);
+    }
+
+    function renderNav() {
+      const loggedIn = !!currentUser;
+      document.getElementById('nav-signup').style.display = loggedIn ? 'none' : '';
+      document.getElementById('nav-login').style.display = loggedIn ? 'none' : '';
+      document.getElementById('nav-dashboard').style.display = loggedIn ? '' : 'none';
+      document.getElementById('nav-logout').style.display = loggedIn ? '' : 'none';
+    }
+
+    function doLogout() {
+      localStorage.removeItem('token');
+      currentUser = null; artistId = null;
+      renderNav(); showHome(); toast('Logged out');
+    }
+
+    async function api(path, opts = {}) {
+      const headers = opts.headers || {};
+      if (currentUser?.token) headers['Authorization'] = `Bearer ${currentUser.token}`;
+      try {
+        const res = await fetch(API + path, { ...opts, headers });
+        return res.json();
+      } catch {
+        return { error: 'Network error' };
+      }
+    }
+
+    // ── HOME ──
+    function showHome() {
+      document.getElementById('app').innerHTML = `
+        <section class="hero">
+          <div class="hero-tag">🎨 Independent Artist Marketplace</div>
+          <h1>Art, beautifully<br><span>sold.</span></h1>
+          <p>Discover original works from independent creators. Digital downloads and prints, straight from the artist to you.</p>
+          <div class="hero-buttons">
+            <button class="btn btn-primary" onclick="scrollToGallery()">Browse Art</button>
+            <button class="btn btn-outline" onclick="showSignup()">Join as Artist</button>
+          </div>
+        </section>
+        <section class="section" id="gallery-section">
+          <div class="section-header">
+            <div><h2>Latest Works</h2><p>Fresh from the studio</p></div>
+          </div>
+          <div class="gallery" id="gallery"><div class="empty-state"><div class="icon">🖼️</div><h3>Loading artworks...</h3></div></div>
+        </section>
+      `;
+      loadGallery();
+    }
+
+    function scrollToGallery() {
+      document.getElementById('gallery-section')?.scrollIntoView({ behavior: 'smooth' });
+    }
+
+    async function loadGallery() {
+      const data = await api('/api/public/artworks');
+      const gallery = document.getElementById('gallery');
+      if (!data?.length) {
+        gallery.innerHTML = `<div class="empty-state"><div class="icon">🖼️</div><h3>No artworks yet</h3><p>Be the first artist to upload your work!</p><button class="btn btn-outline" style="margin-top:16px" onclick="showSignup()">Join as Artist</button></div>`;
+        return;
+      }
+      gallery.innerHTML = data.map(a => `
+        <div class="art-card" onclick="showArtwork(${a.id})">
+          <img class="art-card-img" src="${a.image_url || 'data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 400 500%22><rect fill=%22%23f0f0f0%22 width=%22400%22 height=%22500%22/><text x=%22200%22 y=%22250%22 text-anchor=%22middle%22 fill=%22%23ccc%22 font-size=%2248%22>🖼</text></svg>'}" 
+               alt="${a.title}" loading="lazy" onerror="this.src='data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 400 500%22><rect fill=%22%23f5f5f5%22 width=%22400%22 height=%22500%22/><text x=%22200%22 y=%22250%22 text-anchor=%22middle%22 fill=%22%23ccc%22 font-size=%2248%22>🖼</text></svg>'">
+          <div class="art-card-body">
+            <div class="art-card-title">${a.title}</div>
+            <div class="art-card-artist">by ${a.artist_name || 'Unknown'}</div>
+            <div class="art-card-footer">
+              <span class="art-card-price">$${parseFloat(a.price).toFixed(2)}</span>
+              <span class="art-card-badge">${a.art_type === 'physical' ? '🖨 Print' : '💾 Digital'}</span>
+            </div>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    // ── AUTH ──
+    function showSignup() {
+      document.getElementById('app').innerHTML = `
+        <div class="form-container">
+          <div class="form-card">
+            <h1>Join as Artist</h1>
+            <p class="subtitle">Start selling your work today.</p>
+            <form onsubmit="doSignup(event)">
+              <div class="form-group"><label>Full Name</label><input name="name" required placeholder="Your name"></div>
+              <div class="form-group"><label>Email</label><input name="email" type="email" required placeholder="you@email.com"></div>
+              <div class="form-group"><label>Password</label><input name="password" type="password" required placeholder="Min 8 chars, with number & symbol" minlength="8"></div>
+              <div class="form-group"><label>Bio</label><textarea name="bio" placeholder="Tell collectors about your art..."></textarea></div>
+              <button type="submit" class="btn btn-primary">Create Account</button>
+            </form>
+            <div class="form-footer">Already have an account? <a href="#" onclick="showLogin()">Log in</a></div>
+          </div>
+        </div>
+      `;
+    }
+
+    async function doSignup(e) {
+      e.preventDefault();
+      const f = e.target;
+      const res = await api('/api/artists/signup', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ name: f.name.value, email: f.email.value, password: f.password.value, bio: f.bio.value })
+      });
+      toast(res.message || res.error, !!res.error);
+      if (res.message) setTimeout(showLogin, 1000);
+    }
+
+    function showLogin() {
+      document.getElementById('app').innerHTML = `
+        <div class="form-container">
+          <div class="form-card">
+            <h1>Welcome Back</h1>
+            <p class="subtitle">Log in to your artist account.</p>
+            <form onsubmit="doLogin(event)">
+              <div class="form-group"><label>Email</label><input name="email" type="email" required></div>
+              <div class="form-group"><label>Password</label><input name="password" type="password" required></div>
+              <button type="submit" class="btn btn-primary">Log In</button>
+            </form>
+            <div class="form-footer">
+              <a href="#" onclick="showSignup()">Create account</a> &middot; 
+              <a href="#" onclick="showAdminLogin()">Admin</a>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    async function doLogin(e) {
+      e.preventDefault();
+      const f = e.target;
+      const res = await api('/api/artists/login', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email: f.email.value, password: f.password.value })
+      });
+      if (res.token) {
+        currentUser = res;
+        artistId = res.artist.id;
+        localStorage.setItem('token', res.token);
+        renderNav(); toast(`Welcome, ${res.artist.name}!`); showDashboard();
+      } else {
+        toast(res.error || 'Login failed', true);
+      }
+    }
+
+    function showAdminLogin() {
+      document.getElementById('app').innerHTML = `
+        <div class="form-container">
+          <div class="form-card">
+            <h1>Admin</h1>
+            <p class="subtitle">Platform administration.</p>
+            <form onsubmit="doAdminLogin(event)">
+              <div class="form-group"><label>Username</label><input name="username" required></div>
+              <div class="form-group"><label>Password</label><input name="password" type="password" required></div>
+              <button type="submit" class="btn btn-primary">Log In</button>
+            </form>
+            <div class="form-footer"><a href="#" onclick="showLogin()">&larr; Back to artist login</a></div>
+          </div>
+        </div>
+      `;
+    }
+
+    async function doAdminLogin(e) {
+      e.preventDefault();
+      const f = e.target;
+      const res = await api('/api/admin/login', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ username: f.username.value, password: f.password.value })
+      });
+      if (res.token) {
+        currentUser = res; currentUser.role = 'admin'; renderNav(); showAdminDashboard();
+      } else {
+        toast(res.error || 'Login failed', true);
+      }
+    }
+
+    // ── ARTIST DASHBOARD ──
+    async function showDashboard() {
+      document.getElementById('app').innerHTML = `<div class="dashboard"><div class="empty-state"><div class="icon">⏳</div><h3>Loading dashboard...</h3></div></div>`;
+      const [me, artworks, sales] = await Promise.all([
+        api('/api/artists/me'), api('/api/artworks/mine'), api('/api/sales/mine')
+      ]);
+      const earnings = sales.reduce((s, sale) => s + parseFloat(sale.amount - (sale.commission || 0)), 0);
+
+      document.getElementById('app').innerHTML = `
+        <div class="dashboard">
+          <div class="dash-header">
+            <h1>Welcome, ${me.name}</h1>
+            <button class="btn btn-outline btn-sm" onclick="showHome()">View Gallery</button>
+          </div>
+          <div class="stats-grid">
+            <div class="stat-card"><div class="stat-icon">🖼️</div><div class="stat-value">${artworks.length}</div><div class="stat-label">Artworks</div></div>
+            <div class="stat-card"><div class="stat-icon">💰</div><div class="stat-value">${sales.length}</div><div class="stat-label">Sales</div></div>
+            <div class="stat-card"><div class="stat-icon">📈</div><div class="stat-value">$${earnings.toFixed(2)}</div><div class="stat-label">Earnings</div></div>
+            <div class="stat-card"><div class="stat-icon">✅</div><div class="stat-value">${me.approved ? 'Yes' : 'No'}</div><div class="stat-label">Approved</div></div>
+          </div>
+
+          <div class="dashboard-section">
+            <h2>Upload New Work</h2>
+            <form onsubmit="doUpload(event)" enctype="multipart/form-data" style="background:var(--surface);padding:24px;border-radius:var(--radius);box-shadow:var(--shadow);border:1px solid var(--border);">
+              <div class="form-group">
+                <div class="upload-preview" onclick="document.getElementById('file-input').click()" id="preview">
+                  <div class="upload-placeholder"><div class="icon">📸</div><span>Click to upload artwork</span></div>
+                </div>
+                <input type="file" id="file-input" name="image" accept="image/*" style="display:none" onchange="previewImage(this)">
+              </div>
+              <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;">
+                <div class="form-group"><label>Title</label><input name="title" required placeholder="Artwork title"></div>
+                <div class="form-group"><label>Price ($)</label><input name="price" type="number" step="0.01" required placeholder="0.00"></div>
+              </div>
+              <div class="form-group"><label>Description</label><textarea name="description" placeholder="Describe your work..."></textarea></div>
+              <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;">
+                <div class="form-group"><label>Type</label>
+                  <select name="art_type"><option value="digital">Digital Download</option><option value="physical">Physical Print</option></select>
+                </div>
+                <div class="form-group"><label>Stock (prints only)</label><input name="stock" type="number" value="0"></div>
+              </div>
+              <button type="submit" class="btn btn-primary" style="width:100%">Upload Artwork</button>
+            </form>
+          </div>
+
+          <div class="dashboard-section">
+            <h2>My Artworks (${artworks.length})</h2>
+            ${artworks.length ? `<table><thead><tr><th>Title</th><th>Type</th><th>Price</th><th>Downloads</th></tr></thead>
+              <tbody>${artworks.map(a => `<tr><td style="font-weight:500">${a.title}</td><td>${a.art_type || 'digital'}</td><td>$${parseFloat(a.price).toFixed(2)}</td><td>${a.downloads || 0}</td></tr>`).join('')}</tbody></table>`
+            : '<div class="empty-state"><div class="icon">🎨</div><h3>No artworks yet</h3><p>Upload your first piece above!</p></div>'}
+          </div>
+        </div>
+      `;
+    }
+
+    function previewImage(input) {
+      if (input.files?.[0]) {
+        const reader = new FileReader();
+        reader.onload = (e) => {
+          document.getElementById('preview').innerHTML = `<img src="${e.target.result}">`;
+        };
+        reader.readAsDataURL(input.files[0]);
+      }
+    }
+
+    async function doUpload(e) {
+      e.preventDefault();
+      const formData = new FormData(e.target);
+      const res = await api('/api/artworks', { method: 'POST', body: formData });
+      toast(res.message || res.error, !!res.error);
+      if (res.message) showDashboard();
+    }
+
+    // ── ADMIN DASHBOARD ──
+    async function showAdminDashboard() {
+      document.getElementById('app').innerHTML = `<div class="dashboard"><div class="empty-state"><div class="icon">⏳</div><h3>Loading admin panel...</h3></div></div>`;
+      const [stats, pending, artists] = await Promise.all([
+        api('/api/admin/stats'), api('/api/admin/pending'), api('/api/admin/artists')
+      ]);
+
+      document.getElementById('app').innerHTML = `
+        <div class="dashboard">
+          <div class="dash-header"><h1>Admin Dashboard</h1></div>
+          <div class="stats-grid">
+            <div class="stat-card"><div class="stat-icon">👥</div><div class="stat-value">${stats.artists}</div><div class="stat-label">Total Artists</div></div>
+            <div class="stat-card"><div class="stat-icon">⏳</div><div class="stat-value">${stats.pending}</div><div class="stat-label">Pending</div></div>
+            <div class="stat-card"><div class="stat-icon">🖼️</div><div class="stat-value">${stats.artworks}</div><div class="stat-label">Artworks</div></div>
+            <div class="stat-card"><div class="stat-icon">💵</div><div class="stat-value">$${stats.totalRevenue.toFixed(2)}</div><div class="stat-label">Revenue</div></div>
+            <div class="stat-card"><div class="stat-icon">🏦</div><div class="stat-value">$${stats.totalCommission.toFixed(2)}</div><div class="stat-label">Commission (5%)</div></div>
+          </div>
+
+          <div class="dashboard-section">
+            <h2>Pending Approvals (${pending.length})</h2>
+            ${pending.length ? `<table><thead><tr><th>Name</th><th>Email</th><th>Bio</th><th>Actions</th></tr></thead>
+              <tbody>${pending.map(a => `<tr><td style="font-weight:500">${a.name}</td><td>${a.email}</td><td>${a.bio || '—'}</td>
+                <td><button class="btn btn-success btn-sm" onclick="approveArtist(${a.id})">Approve</button>
+                <button class="btn btn-danger btn-sm" style="margin-left:4px" onclick="rejectArtist(${a.id})">Reject</button></td></tr>`).join('')}</tbody></table>`
+            : '<div class="empty-state"><h3>All clear!</h3><p>No pending artist applications.</p></div>'}
+          </div>
+
+          <div class="dashboard-section">
+            <h2>All Artists (${artists.length})</h2>
+            <table><thead><tr><th>Name</th><th>Email</th><th>Status</th></tr></thead>
+              <tbody>${artists.map(a => `<tr><td style="font-weight:500">${a.name}</td><td>${a.email}</td>
+                <td><span class="badge ${a.approved ? 'badge-approved' : 'badge-pending'}">${a.approved ? 'Approved' : 'Pending'}</span></td></tr>`).join('')}</tbody></table>
+          </div>
+        </div>
+      `;
+    }
+
+    async function approveArtist(id) { await api(`/api/admin/approve/${id}`, { method: 'POST' }); toast('Artist approved!'); showAdminDashboard(); }
+    async function rejectArtist(id) { await api(`/api/admin/reject/${id}`, { method: 'POST' }); toast('Artist rejected.'); showAdminDashboard(); }
+
+    // ── ARTWORK DETAIL ──
+    async function showArtwork(id) {
+      document.getElementById('app').innerHTML = `<div class="artwork-detail"><div class="skeleton" style="width:100%;aspect-ratio:4/5"></div><div><div class="skeleton" style="height:32px;width:60%;margin-bottom:12px"></div><div class="skeleton" style="height:16px;width:40%;margin-bottom:28px"></div><div class="skeleton" style="height:48px;width:30%;margin-bottom:24px"></div><div class="skeleton" style="height:80px;width:100%"></div></div></div>`;
+      const a = await api(`/api/public/artworks/${id}`);
+      if (!a.id) { toast('Artwork not found', true); showHome(); return; }
+      document.getElementById('app').innerHTML = `
+        <div class="artwork-detail">
+          <img src="${a.image_url || 'data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 400 500%22><rect fill=%22%23f0f0f0%22 width=%22400%22 height=%22500%22/><text x=%22200%22 y=%22250%22 text-anchor=%22middle%22 fill=%22%23ccc%22 font-size=%2264%22>🖼</text></svg>'}" alt="${a.title}">
+          <div class="artwork-info">
+            <h1>${a.title}</h1>
+            <div class="artist-name">by ${a.artist_name || 'Unknown Artist'}</div>
+            <div class="price">$${parseFloat(a.price).toFixed(2)}</div>
+            <div class="description">${a.description || 'No description provided.'}</div>
+            <div style="display:flex;gap:8px;margin-bottom:28px;flex-wrap:wrap">
+              <span class="art-card-badge">${a.art_type === 'physical' ? '🖨 Physical Print' : '💾 Digital Download'}</span>
+              ${a.art_type === 'physical' ? `<span class="art-card-badge">📦 Stock: ${a.stock || 0}</span>` : ''}
+            </div>
+            <button class="btn btn-primary" style="width:100%;padding:16px;font-size:16px" onclick="purchase(${a.id})">
+              Purchase — $${parseFloat(a.price).toFixed(2)}
+            </button>
+          </div>
+        </div>
+      `;
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function purchase(id) {
+      toast('Stripe checkout coming soon! 🚧');
+    }
+
+    // ── INIT ──
+    const token = localStorage.getItem('token');
+    if (token) {
+      currentUser = { token };
+      api('/api/artists/me').then(me => {
+        if (me.id) {
+          currentUser.artist = me; artistId = me.id;
+          renderNav(); showDashboard();
+        } else {
+          localStorage.removeItem('token'); renderNav(); showHome();
+        }
+      }).catch(() => { localStorage.removeItem('token'); showHome(); });
+    } else {
+      showHome();
+    }
+  </script>
+</body>
+</html>
